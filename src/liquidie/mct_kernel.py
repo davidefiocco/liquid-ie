@@ -6,8 +6,8 @@ Nauroth & Kob, Phys. Rev. E 55, 657 (1997).
 
 from __future__ import annotations
 
-import numpy as np
 import numba
+import numpy as np
 from numba import prange
 from numpy.typing import NDArray
 

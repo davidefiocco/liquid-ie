@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
-from typing import Optional
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
@@ -23,7 +22,7 @@ class SystemConfig(_StrictModel):
 
     temperature: float
     density: list[float]
-    n_species: Optional[int] = None
+    n_species: int | None = None
 
     @field_validator("temperature")
     @classmethod
@@ -43,7 +42,7 @@ class SystemConfig(_StrictModel):
         return v
 
     @model_validator(mode="after")
-    def _infer_n_species(self) -> "SystemConfig":
+    def _infer_n_species(self) -> SystemConfig:
         n = len(self.density)
         if self.n_species is None:
             self.n_species = n
@@ -68,7 +67,7 @@ class GridConfig(_StrictModel):
         return v
 
     @model_validator(mode="after")
-    def _r_max_exceeds_dr(self) -> "GridConfig":
+    def _r_max_exceeds_dr(self) -> GridConfig:
         if self.r_max <= self.dr:
             raise ValueError(
                 f"r_max ({self.r_max}) must be greater than dr ({self.dr})"
@@ -132,7 +131,7 @@ class Config(_StrictModel):
     output: OutputConfig = Field(default_factory=OutputConfig)
 
     @model_validator(mode="after")
-    def _validate_potential_dimensions(self) -> "Config":
+    def _validate_potential_dimensions(self) -> Config:
         """Ensure epsilon/sigma arrays match n_species^2 and are symmetric."""
         n = self.system.n_species
         if n is None:
@@ -163,7 +162,7 @@ class Config(_StrictModel):
         return self
 
     @classmethod
-    def from_toml(cls, path: str | Path) -> "Config":
+    def from_toml(cls, path: str | Path) -> Config:
         """Load and validate a TOML configuration file.
 
         Parameters

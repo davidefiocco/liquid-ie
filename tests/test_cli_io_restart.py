@@ -1,12 +1,11 @@
 """Tests for the CLI, I/O round-trip, and restart path."""
 
+import re
 from pathlib import Path
 
 import numpy as np
 import pytest
 from typer.testing import CliRunner
-
-import click
 
 from liquidie.cli import app
 from liquidie.config import Config
@@ -15,6 +14,11 @@ from liquidie.solver import solve, write_results
 EXAMPLES_DIR = Path(__file__).resolve().parent.parent / "examples"
 
 runner = CliRunner()
+_ANSI_RE = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
+
+
+def _strip_ansi(text: str) -> str:
+    return _ANSI_RE.sub("", text)
 
 
 # ---------------------------------------------------------------------------
@@ -26,17 +30,17 @@ class TestCLI:
     def test_help(self):
         result = runner.invoke(app, ["--help"])
         assert result.exit_code == 0
-        assert "Ornstein-Zernike" in click.unstyle(result.stdout)
+        assert "Ornstein-Zernike" in _strip_ansi(result.stdout)
 
     def test_solve_help(self):
         result = runner.invoke(app, ["solve", "--help"])
         assert result.exit_code == 0
-        assert "--config" in click.unstyle(result.stdout)
+        assert "--config" in _strip_ansi(result.stdout)
 
     def test_mct_help(self):
         result = runner.invoke(app, ["mct", "--help"])
         assert result.exit_code == 0
-        assert "--config" in click.unstyle(result.stdout)
+        assert "--config" in _strip_ansi(result.stdout)
 
     def test_solve_runs(self, tmp_path):
         config_path = EXAMPLES_DIR / "hard_sphere_1species.toml"

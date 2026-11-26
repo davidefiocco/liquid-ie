@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 from pathlib import Path
-from typing import Annotated, Optional
+from typing import Annotated
 
 import typer
 
@@ -21,7 +21,7 @@ def solve(
         typer.Option("--config", "-c", help="Path to the TOML config file."),
     ],
     output_dir: Annotated[
-        Optional[Path],
+        Path | None,
         typer.Option(
             "--output-dir",
             "-o",
@@ -29,7 +29,7 @@ def solve(
         ),
     ] = None,
     maxiter: Annotated[
-        Optional[int],
+        int | None,
         typer.Option(
             "--maxiter",
             help="Override maximum Newton-Krylov iterations from config.",
@@ -83,7 +83,7 @@ def mct(
         typer.Option("--config", "-c", help="Path to the TOML config file."),
     ],
     input_dir: Annotated[
-        Optional[Path],
+        Path | None,
         typer.Option(
             "--input-dir",
             "-i",
@@ -91,7 +91,7 @@ def mct(
         ),
     ] = None,
     output_dir: Annotated[
-        Optional[Path],
+        Path | None,
         typer.Option(
             "--output-dir",
             "-o",
@@ -123,14 +123,14 @@ def mct(
         ),
     ] = 1e-8,
     k_max: Annotated[
-        Optional[float],
+        float | None,
         typer.Option(
             "--k-max",
             help="Upper wavevector cutoff for the MCT kernel (slices k <= k_max).",
         ),
     ] = None,
     masses: Annotated[
-        Optional[str],
+        str | None,
         typer.Option(
             "--masses",
             help="Comma-separated per-species masses (e.g. '1.0,2.0'). Defaults to all ones.",

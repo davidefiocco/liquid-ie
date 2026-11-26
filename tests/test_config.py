@@ -6,7 +6,6 @@ import pytest
 
 from liquidie.config import Config, load_config
 
-
 EXAMPLES_DIR = Path(__file__).resolve().parent.parent / "examples"
 
 
@@ -42,7 +41,7 @@ class TestLoadConfig:
         assert cfg.system.n_species == 3
 
     def test_n_species_mismatch_raises(self):
-        with pytest.raises(ValueError, match="n_species=2.*len\\(density\\)=1"):
+        with pytest.raises(ValueError, match=r"n_species=2.*len\(density\)=1"):
             Config(
                 system={"temperature": 1.0, "density": [0.1], "n_species": 2},
                 grid={"dr": 0.01, "r_max": 10.0},
@@ -66,7 +65,7 @@ class TestLoadConfig:
             )
 
     def test_wrong_potential_dimension_raises(self):
-        with pytest.raises(ValueError, match="potential.epsilon has 1 entries"):
+        with pytest.raises(ValueError, match=r"potential\.epsilon has 1 entries"):
             Config(
                 system={"temperature": 1.0, "density": [0.1, 0.2]},
                 grid={"dr": 0.01, "r_max": 10.0},
@@ -78,7 +77,7 @@ class TestLoadConfig:
             )
 
     def test_asymmetric_sigma_raises(self):
-        with pytest.raises(ValueError, match="potential.sigma must be symmetric"):
+        with pytest.raises(ValueError, match=r"potential\.sigma must be symmetric"):
             Config(
                 system={"temperature": 1.0, "density": [0.1, 0.2]},
                 grid={"dr": 0.01, "r_max": 10.0},
@@ -90,7 +89,7 @@ class TestLoadConfig:
             )
 
     def test_asymmetric_epsilon_raises(self):
-        with pytest.raises(ValueError, match="potential.epsilon must be symmetric"):
+        with pytest.raises(ValueError, match=r"potential\.epsilon must be symmetric"):
             Config(
                 system={"temperature": 1.0, "density": [0.1, 0.2]},
                 grid={"dr": 0.01, "r_max": 10.0},
@@ -154,7 +153,7 @@ class TestLoadConfig:
             )
 
     def test_r_max_not_greater_than_dr_raises(self):
-        with pytest.raises(ValueError, match="r_max .* must be greater than dr"):
+        with pytest.raises(ValueError, match=r"r_max .* must be greater than dr"):
             Config(
                 system={"temperature": 1.0, "density": [0.1]},
                 grid={"dr": 1.0, "r_max": 1.0},

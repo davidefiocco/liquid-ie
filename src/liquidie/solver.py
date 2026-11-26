@@ -50,7 +50,7 @@ class SolverResult:
     temperature: float | None = None
 
     @classmethod
-    def from_directory(cls, path: Path, n_species: int | None = None) -> "SolverResult":
+    def from_directory(cls, path: Path, n_species: int | None = None) -> SolverResult:
         """Reconstruct a SolverResult from ``.dat`` files written by :func:`write_results`.
 
         Derived fields ``c_r`` and ``gamma_k`` are recomputed from the
@@ -133,7 +133,7 @@ class SolverResult:
             temperature=temperature,
         )
 
-    def squeeze(self) -> "SolverResult":
+    def squeeze(self) -> SolverResult:
         """Return a copy with correlation arrays squeezed to 1-D.
 
         Only valid for single-component systems (``n_species == 1``).
@@ -330,11 +330,11 @@ def solve(
     ):
         gam_r_sol = gam_r
     else:
-        nk_kwargs: dict[str, object] = dict(
-            verbose=logger.isEnabledFor(logging.DEBUG),
-            f_tol=config.solver.tolerance,
-            callback=callback,
-        )
+        nk_kwargs: dict[str, object] = {
+            "verbose": logger.isEnabledFor(logging.DEBUG),
+            "f_tol": config.solver.tolerance,
+            "callback": callback,
+        }
         if config.solver.maxiter is not None:
             nk_kwargs["maxiter"] = config.solver.maxiter
         try:

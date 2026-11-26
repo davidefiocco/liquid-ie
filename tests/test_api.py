@@ -7,9 +7,9 @@ import pytest
 
 import liquidie
 from liquidie import (
-    Config,
     KNOWN_CLOSURES,
     KNOWN_POTENTIALS,
+    Config,
     SolverResult,
     list_closures,
     list_potentials,
@@ -219,7 +219,7 @@ class TestFromDirectory:
         loaded = SolverResult.from_directory(tmp_path, 1)
         assert loaded.density is None
         assert loaded.temperature is None
-        with pytest.raises(ValueError, match="metadata.json"):
+        with pytest.raises(ValueError, match=r"metadata\.json"):
             SolverResult.from_directory(tmp_path)
 
 

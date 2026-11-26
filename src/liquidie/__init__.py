@@ -3,9 +3,9 @@
 __version__ = "0.2.0"
 
 __all__ = [
-    "Config",
     "KNOWN_CLOSURES",
     "KNOWN_POTENTIALS",
+    "Config",
     "SolverResult",
     "list_closures",
     "list_potentials",

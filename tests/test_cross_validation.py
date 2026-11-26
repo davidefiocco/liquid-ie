@@ -24,10 +24,6 @@ from liquidie.config import Config
 from liquidie.solver import SolverResult, solve
 
 sasmodels = pytest.importorskip("sasmodels")
-from sasmodels.core import build_model, load_model_info  # noqa: E402
-from sasmodels.data import empty_data1D  # noqa: E402
-from sasmodels.direct_model import DirectModel  # noqa: E402
-
 
 # ---------------------------------------------------------------------------
 # Helpers – Wertheim-Thiele analytical PY hard-sphere solution
@@ -67,6 +63,10 @@ def sasmodels_hardsphere_sk(k: NDArray, eta: float) -> NDArray:
 
     Uses sigma = 1 (radius_effective = 0.5) so k is in reduced units.
     """
+    from sasmodels.core import build_model, load_model_info
+    from sasmodels.data import empty_data1D
+    from sasmodels.direct_model import DirectModel
+
     info = load_model_info("hardsphere")
     model = build_model(info)
     data = empty_data1D(k[k > 0])

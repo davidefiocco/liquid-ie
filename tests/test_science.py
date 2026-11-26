@@ -6,15 +6,15 @@ correlation functions for well-studied model systems.
 """
 
 import math
+from typing import ClassVar
 
 import numpy as np
 import pytest
-
 from scipy.integrate import trapezoid
 
 from liquidie.config import Config
 from liquidie.mct import run_mct
-from liquidie.solver import solve, write_results, SolverResult
+from liquidie.solver import SolverResult, solve, write_results
 
 # Module-level cache to avoid re-solving for the same eta across multiple tests
 _RESULT_CACHE: dict[float, SolverResult] = {}
@@ -210,7 +210,7 @@ class TestBPGGHardSphere:
 
     ETA = 0.3
     RHO = 6 * 0.3 / math.pi
-    GRID = {"dr": 0.005, "r_max": 20.0}
+    GRID: ClassVar[dict[str, float]] = {"dr": 0.005, "r_max": 20.0}
     TOL = 1e-10
 
     @staticmethod
@@ -865,7 +865,7 @@ class TestOZConsistency:
         This tests the matrix OZ algebra and the 2x2 matrix inverse in
         linalg.invv.
         """
-        from liquidie.linalg import dotve, dotvbs, invv
+        from liquidie.linalg import dotvbs, dotve, invv
 
         result, rho_vec = binary
         rho_diag = np.diag(rho_vec)
@@ -1632,6 +1632,7 @@ class TestCLI:
     @pytest.fixture(scope="class")
     def cli_output(self, tmp_path_factory):
         from typer.testing import CliRunner
+
         from liquidie.cli import app
 
         runner = CliRunner()
