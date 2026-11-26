@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 from pathlib import Path
-from typing import Annotated, Optional
+from typing import Annotated
 
 import typer
 
@@ -21,11 +21,18 @@ def solve(
         typer.Option("--config", "-c", help="Path to the TOML config file."),
     ],
     output_dir: Annotated[
-        Optional[Path],
+        Path | None,
         typer.Option(
             "--output-dir",
             "-o",
             help="Override output directory from config.",
+        ),
+    ] = None,
+    maxiter: Annotated[
+        int | None,
+        typer.Option(
+            "--maxiter",
+            help="Override maximum Newton-Krylov iterations from config.",
         ),
     ] = None,
     verbose: Annotated[
@@ -49,6 +56,10 @@ def solve(
         logging.getLogger("liquidie").setLevel(logging.INFO)
 
     cfg = load_config(config)
+    if maxiter is not None:
+        if maxiter <= 0:
+            raise typer.BadParameter(f"--maxiter must be positive, got {maxiter}")
+        cfg.solver.maxiter = maxiter
     out = Path(output_dir or cfg.output.directory)
 
     typer.echo(f"Loaded config from {config}")
@@ -72,7 +83,7 @@ def mct(
         typer.Option("--config", "-c", help="Path to the TOML config file."),
     ],
     input_dir: Annotated[
-        Optional[Path],
+        Path | None,
         typer.Option(
             "--input-dir",
             "-i",
@@ -80,17 +91,51 @@ def mct(
         ),
     ] = None,
     output_dir: Annotated[
-        Optional[Path],
+        Path | None,
         typer.Option(
             "--output-dir",
             "-o",
-            help="Override output directory from config.",
+            help="Directory for MCT output files. Defaults to input directory.",
         ),
     ] = None,
     n_iterations: Annotated[
         int,
-        typer.Option("--iterations", "-n", help="Number of MCT Picard iterations."),
-    ] = 3,
+        typer.Option(
+            "--iterations",
+            "-n",
+            help="Maximum MCT Picard iterations; stops early once converged.",
+        ),
+    ] = 1000,
+    method: Annotated[
+        str,
+        typer.Option(
+            "--method",
+            "-m",
+            help="MCT solver method: 'picard' or 'newton_krylov'.",
+        ),
+    ] = "picard",
+    tolerance: Annotated[
+        float,
+        typer.Option(
+            "--tolerance",
+            "-t",
+            help="Convergence tolerance for the MCT solver.",
+        ),
+    ] = 1e-8,
+    k_max: Annotated[
+        float | None,
+        typer.Option(
+            "--k-max",
+            help="Upper wavevector cutoff for the MCT kernel (slices k <= k_max).",
+        ),
+    ] = None,
+    masses: Annotated[
+        str | None,
+        typer.Option(
+            "--masses",
+            help="Comma-separated per-species masses (e.g. '1.0,2.0'). Defaults to all ones.",
+        ),
+    ] = None,
     verbose: Annotated[
         bool,
         typer.Option("--verbose", "-v", help="Enable detailed progress logging."),
@@ -103,6 +148,8 @@ def mct(
     ] = False,
 ) -> None:
     """Run mode-coupling theory on OZ solver output."""
+    import numpy as np
+
     from liquidie.config import load_config
     from liquidie.mct import run_mct, write_mct_results
     from liquidie.solver import SolverResult
@@ -116,14 +163,35 @@ def mct(
         raise ValueError("n_species must be set (provide at least one density)")
     n_species = cfg.system.n_species
     in_dir = Path(input_dir or cfg.output.directory)
-    out = Path(output_dir or cfg.output.directory)
+    out = Path(output_dir or in_dir)
+
+    masses_arr = None
+    if masses is not None:
+        try:
+            parsed = [float(val.strip()) for val in masses.split(",") if val.strip()]
+        except ValueError as exc:
+            raise typer.BadParameter(f"Invalid --masses value: {masses!r}") from exc
+        if len(parsed) != n_species or any(m <= 0 for m in parsed):
+            raise typer.BadParameter(
+                f"--masses must provide {n_species} positive number(s), got {masses!r}"
+            )
+        masses_arr = np.asarray(parsed, dtype=float)
 
     typer.echo(f"Loading solver results from {in_dir}/")
 
     result = SolverResult.from_directory(in_dir, n_species)
 
-    f = run_mct(result, config=cfg, n_iterations=n_iterations, strict=strict)
-    write_mct_results(f, result.k, n_species, out)
+    f = run_mct(
+        result,
+        config=cfg,
+        masses=masses_arr,
+        method=method,  # type: ignore[arg-type]
+        n_iterations=n_iterations,
+        tolerance=tolerance,
+        k_max=k_max,
+        strict=strict,
+    )
+    write_mct_results(f, result.k[: len(f)], n_species, out)
     typer.echo(f"MCT results written to {out}/")
 
 
