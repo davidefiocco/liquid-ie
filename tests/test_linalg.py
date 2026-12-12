@@ -3,7 +3,7 @@
 import numpy as np
 import numpy.testing as npt
 
-from liquidie.linalg import dotve, dotvbs, invv
+from liquidie.linalg import dotvbs, dotve, invv
 
 
 class TestInvv:

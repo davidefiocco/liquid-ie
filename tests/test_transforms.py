@@ -56,7 +56,7 @@ class TestSft:
         n_pts = 32
         r = np.arange(n_pts) * 0.1
         g = np.zeros((n_pts, 1, 1))
-        k, f = sft(r, g)
+        _, f = sft(r, g)
         np.testing.assert_allclose(f, 0.0, atol=1e-15)
 
     def test_k_grid_spacing(self):
